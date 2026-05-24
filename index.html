@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Woko Collect – Built for Collectors, By Collectors</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --red: #D72828;
+    --red-bright: #FF2E2E;
+    --red-dark: #8B0000;
+    --black: #0A0A0A;
+    --black-2: #111111;
+    --black-3: #1A1A1A;
+    --white: #F0F0F0;
+    --gray: #888;
+    --gold: #C8972A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.98), transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    color: var(--white);
+  }
+  .nav-logo span { color: var(--red); }
+
+  nav ul {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  nav a {
+    color: var(--gray);
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--red);
+    color: var(--white) !important;
+    padding: 8px 20px;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--red-bright) !important; color: var(--white) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(215,40,40,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 40% at 80% 10%, rgba(215,40,40,0.07) 0%, transparent 60%),
+      var(--black);
+  }
+
+  /* big circle decor */
+  .hero-circle {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    border: 1px solid rgba(215,40,40,0.12);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin 40s linear infinite;
+  }
+  .hero-circle::before {
+    content: '';
+    position: absolute;
+    inset: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(215,40,40,0.08);
+  }
+  @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  /* diagonal stripes */
+  .hero-stripes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -55deg,
+      transparent,
+      transparent 60px,
+      rgba(215,40,40,0.025) 60px,
+      rgba(215,40,40,0.025) 62px
+    );
+  }
+
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(215,40,40,0.4);
+    padding: 5px 16px;
+    margin-bottom: 28px;
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 .red { color: var(--red); }
+  .hero h1 .outline {
+    -webkit-text-stroke: 2px rgba(240,240,240,0.25);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--gray);
+    margin-top: 20px;
+    letter-spacing: 0.04em;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 40px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    padding: 14px 36px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--red-bright); transform: translateY(-2px); }
+
+  .btn-outline {
+    border: 1px solid rgba(240,240,240,0.25);
+    color: var(--white);
+    padding: 14px 36px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--red); color: var(--red); transform: translateY(-2px); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 1;
+    opacity: 0.4;
+    animation: bounce 2s ease infinite;
+  }
+  .hero-scroll span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .scroll-line { width: 1px; height: 40px; background: var(--white); }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CATEGORIES ── */
+  .categories {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 56px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+  }
+
+  .card-cat {
+    background: var(--black-3);
+    padding: 40px 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: background 0.3s;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .card-cat::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .card-cat:hover { background: #1f1f1f; }
+  .card-cat:hover::before { transform: scaleX(1); }
+
+  .card-cat-icon {
+    font-size: 2.2rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .card-cat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .card-cat-desc {
+    font-size: 0.83rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .card-cat-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(215,40,40,0.3);
+    padding: 3px 10px;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-section {
+    border-top: 1px solid rgba(215,40,40,0.2);
+    border-bottom: 1px solid rgba(215,40,40,0.2);
+    background: var(--black-2);
+    padding: 18px 0;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    padding: 0 40px;
+    flex-shrink: 0;
+  }
+  .marquee-item .dot { color: var(--red); margin-right: 40px; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .how-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .step:first-child { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: rgba(215,40,40,0.2);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 48px;
+    transition: color 0.3s;
+  }
+  .step:hover .step-num { color: var(--red); }
+
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .step-desc { font-size: 0.87rem; color: var(--gray); line-height: 1.6; }
+
+  .how-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .how-card {
+    background: var(--black-3);
+    border: 1px solid rgba(215,40,40,0.2);
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+  .how-card::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(215,40,40,0.15), transparent 70%);
+  }
+
+  .how-card-emoji { font-size: 3.5rem; margin-bottom: 20px; display: block; }
+  .how-card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .how-card-sub { color: var(--gray); font-size: 0.9rem; line-height: 1.5; }
+
+  .how-card-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-top: 32px;
+    background: rgba(255,255,255,0.06);
+  }
+  .stat {
+    background: var(--black-3);
+    padding: 20px;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--red);
+    letter-spacing: 0.04em;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* ── SERVICES ── */
+  .services {
+    background: var(--black-2);
+    padding: 100px 48px;
+  }
+  .services-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+  }
+
+  .service-card {
+    background: var(--black-3);
+    padding: 40px 32px;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: border-color 0.3s;
+  }
+  .service-card:hover { border-color: rgba(215,40,40,0.3); }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    background: rgba(215,40,40,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 24px;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+  .service-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .service-desc { font-size: 0.87rem; color: var(--gray); line-height: 1.6; }
+
+  /* ── CTA BAND ── */
+  .cta-band {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 1px solid rgba(215,40,40,0.12);
+    pointer-events: none;
+  }
+
+  .cta-band h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .cta-band h2 .red { color: var(--red); }
+  .cta-band p { color: var(--gray); margin-bottom: 40px; font-size: 1rem; }
+
+  .social-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .social-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--white);
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .social-link:hover { border-color: var(--red); color: var(--red); }
+  .social-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black-2);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+  }
+  .footer-logo span { color: var(--red); }
+
+  .footer-text { font-size: 0.8rem; color: var(--gray); }
+  .footer-text a { color: var(--red); text-decoration: none; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    nav ul { display: none; }
+    .categories { padding: 60px 20px; }
+    .how { grid-template-columns: 1fr; gap: 40px; padding: 60px 20px; }
+    .services { padding: 60px 20px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .cta-band { padding: 60px 20px; }
+    footer { padding: 32px 20px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">WOKO<span>COLLECT</span></div>
+  <ul>
+    <li><a href="#categories">Cards</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact" class="nav-cta">DM Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-stripes"></div>
+  <div class="hero-circle"></div>
+
+  <div class="hero-tag">🔥 Florida's Collector Community</div>
+
+  <h1>
+    BUILT FOR<br>
+    <span class="red">COLLECTORS</span><br>
+    <span class="outline">BY COLLECTORS</span>
+  </h1>
+
+  <p class="hero-sub">Pokémon &nbsp;·&nbsp; One Piece &nbsp;·&nbsp; Sports Cards &nbsp;·&nbsp; Sealed Products &nbsp;·&nbsp; More</p>
+
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Buy / Sell / Trade</a>
+    <a href="#categories" class="btn-outline">Browse Cards</a>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <!-- duplicated for seamless loop -->
+    <span class="marquee-item">POKÉMON <span class="dot">●</span></span>
+    <span class="marquee-item">ONE PIECE <span class="dot">●</span></span>
+    <span class="marquee-item">SPORTS CARDS <span class="dot">●</span></span>
+    <span class="marquee-item">SEALED PRODUCTS <span class="dot">●</span></span>
+    <span class="marquee-item">BUYING <span class="dot">●</span></span>
+    <span class="marquee-item">SELLING <span class="dot">●</span></span>
+    <span class="marquee-item">TRADING <span class="dot">●</span></span>
+    <span class="marquee-item">DMs ALWAYS OPEN <span class="dot">●</span></span>
+    <span class="marquee-item">POKÉMON <span class="dot">●</span></span>
+    <span class="marquee-item">ONE PIECE <span class="dot">●</span></span>
+    <span class="marquee-item">SPORTS CARDS <span class="dot">●</span></span>
+    <span class="marquee-item">SEALED PRODUCTS <span class="dot">●</span></span>
+    <span class="marquee-item">BUYING <span class="dot">●</span></span>
+    <span class="marquee-item">SELLING <span class="dot">●</span></span>
+    <span class="marquee-item">TRADING <span class="dot">●</span></span>
+    <span class="marquee-item">DMs ALWAYS OPEN <span class="dot">●</span></span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories" id="categories">
+  <div class="section-label">What We Carry</div>
+  <div class="section-title">THE COLLECTION</div>
+
+  <div class="cards-grid">
+    <div class="card-cat">
+      <span class="card-cat-icon">⚡</span>
+      <div class="card-cat-name">Pokémon</div>
+      <p class="card-cat-desc">Singles, packs, sets and sealed — your favorite TCG and collectibles, all editions.</p>
+      <span class="card-cat-tag">TCG · Collectibles</span>
+    </div>
+    <div class="card-cat">
+      <span class="card-cat-icon">☠️</span>
+      <div class="card-cat-name">One Piece</div>
+      <p class="card-cat-desc">OP-01 through the latest sets. Singles and sealed from the Straw Hat universe.</p>
+      <span class="card-cat-tag">TCG · OP-05+</span>
+    </div>
+    <div class="card-cat">
+      <span class="card-cat-icon">🏀</span>
+      <div class="card-cat-name">Sports Cards</div>
+      <p class="card-cat-desc">Basketball, baseball, football and more. From rookies to hall of famers.</p>
+      <span class="card-cat-tag">NBA · MLB · NFL</span>
+    </div>
+    <div class="card-cat">
+      <span class="card-cat-icon">📦</span>
+      <div class="card-cat-name">Sealed Products</div>
+      <p class="card-cat-desc">Booster boxes, elite trainer boxes, packs and accessories. Factory sealed.</p>
+      <span class="card-cat-tag">Boxes · ETBs · Packs</span>
+    </div>
+    <div class="card-cat">
+      <span class="card-cat-icon">✨</span>
+      <div class="card-cat-name">Rare Finds</div>
+      <p class="card-cat-desc">Hard to find grails, vintage pulls, PSA slabs and specialty accessories.</p>
+      <span class="card-cat-tag">Grails · Slabs · Vintage</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div>
+    <div class="section-label">The Process</div>
+    <div class="section-title">HOW IT<br>WORKS</div>
+
+    <div class="how-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div>
+          <div class="step-title">Slide Into Our DMs</div>
+          <p class="step-desc">Hit us up on Instagram or TikTok. Tell us what you're looking for — buying, selling, or trading. DMs are always open.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div>
+          <div class="step-title">We Find or Appraise</div>
+          <p class="step-desc">We'll source the card you need or give you a fair market appraisal on what you're selling. No lowballs, ever.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div>
+          <div class="step-title">Deal Done</div>
+          <p class="step-desc">We close quickly and safely. Secure payment, careful packaging, and fast delivery or meetup in Florida.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-visual">
+    <div class="how-card">
+      <span class="how-card-emoji">🃏</span>
+      <div class="how-card-title">COLLECTING THE CULTURE</div>
+      <p class="how-card-sub">A place built for people who truly love the hobby. Whether you collect, trade, rip packs, buy, sell, or invest — you're in the right place.</p>
+
+      <div class="how-card-stats">
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Followers</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Card Types</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">FL</div>
+          <div class="stat-label">Based In</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">DMs Open</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <div class="section-label">What We Do</div>
+    <div class="section-title">OUR SERVICES</div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">💰</div>
+        <div class="service-title">Buying</div>
+        <p class="service-desc">Got cards you want to move? We offer fast, fair cash offers on singles, collections, and bulk. No hassle, no low-ball.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🏷️</div>
+        <div class="service-title">Selling</div>
+        <p class="service-desc">Looking for a specific card? We source and sell singles, sealed products, and rare finds at competitive market prices.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔄</div>
+        <div class="service-title">Trading</div>
+        <p class="service-desc">Prefer to trade up? We're always open to fair swaps. Bring your binder, let's build your collection together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band" id="contact">
+  <div class="section-label">Connect With Us</div>
+  <h2>READY TO<br><span class="red">MAKE A DEAL?</span></h2>
+  <p>Story sales dropping soon. Follow us so you don't miss a thing.</p>
+
+  <div class="social-links">
+    <a href="https://www.instagram.com/wokocollect" target="_blank" class="social-link">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      Instagram
+    </a>
+    <a href="https://www.tiktok.com/@woko.collect" target="_blank" class="social-link">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.54V6.79a4.85 4.85 0 01-1.02-.1z"/></svg>
+      TikTok
+    </a>
+    <a href="https://www.instagram.com/wokocollect" target="_blank" class="btn-primary" style="clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)">
+      💬 &nbsp;Message Us Now
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">WOKO<span>COLLECT</span></div>
+  <p class="footer-text">Collecting the culture. 🔥 &nbsp;·&nbsp; Florida &nbsp;·&nbsp; <a href="https://www.instagram.com/wokocollect" target="_blank">@wokocollect</a></p>
+  <p class="footer-text">Built for collectors, by collectors. ❤️</p>
+</footer>
+
+</body>
+</html>
